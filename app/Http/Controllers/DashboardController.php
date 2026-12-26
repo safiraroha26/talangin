@@ -9,6 +9,37 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
+        return view('dashboard', $this->dashboardData() + [
+            'recentSettledTransactions' => Transaction::query()
+                ->where('status', 'lunas')
+                ->orderByDesc('transaction_date')
+                ->orderByDesc('id')
+                ->limit(3)
+                ->get(),
+        ]);
+    }
+
+    public function unpaid(): View
+    {
+        return view('transactions.unpaid', $this->dashboardData());
+    }
+
+    public function history(): View
+    {
+        return view('transactions.history', $this->dashboardData() + [
+            'settledTransactions' => Transaction::query()
+                ->where('status', 'lunas')
+                ->orderByDesc('transaction_date')
+                ->orderByDesc('id')
+                ->get(),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function dashboardData(): array
+    {
         $unpaidTransactions = Transaction::query()
             ->where('status', '!=', 'lunas')
             ->orderBy('transaction_date')
@@ -28,11 +59,12 @@ class DashboardController extends Controller
             ->sortBy('oldest_date')
             ->values();
 
-        return view('dashboard', [
+        return [
             'people' => $people,
             'totalOutside' => $unpaidTransactions->sum(fn (Transaction $transaction): int => $transaction->remainingAmount()),
             'unpaidCount' => $unpaidTransactions->count(),
             'peopleCount' => $people->count(),
-        ]);
+            'oldestUnpaidTransaction' => $unpaidTransactions->first(),
+        ];
     }
 }

@@ -24,7 +24,7 @@ class TransactionController extends Controller
             'status' => 'belum',
         ]);
 
-        return to_route('dashboard')->with('success', 'Transaksi berhasil dicatat.');
+        return to_route('transactions.unpaid')->with('success', 'Transaksi berhasil dicatat.');
     }
 
     public function pay(Request $request, Transaction $transaction): RedirectResponse
@@ -48,7 +48,7 @@ class TransactionController extends Controller
             'status' => $paidAmount >= $transaction->amount ? 'lunas' : 'cicil',
         ]);
 
-        return to_route('dashboard')->with('success', 'Pembayaran berhasil dicatat.');
+        return to_route('transactions.unpaid')->with('success', 'Pembayaran berhasil dicatat.');
     }
 
     public function markPaid(Transaction $transaction): RedirectResponse
@@ -58,6 +58,6 @@ class TransactionController extends Controller
             'status' => 'lunas',
         ]);
 
-        return to_route('dashboard')->with('success', 'Transaksi ditandai lunas.');
+        return to_route('transactions.unpaid')->with('success', 'Transaksi ditandai lunas.');
     }
 }
