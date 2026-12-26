@@ -166,25 +166,84 @@
         </section>
 
         <section class="soft-shadow overflow-hidden rounded-3xl border border-emerald-100 bg-white">
-            <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-                <div class="flex items-start gap-4">
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-800 text-xl text-white">✳</span>
+            <div class="p-5 sm:p-7">
+                <div class="mb-5 flex items-start gap-4">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-800 text-xl text-white" aria-hidden="true">✦</span>
                     <div>
-                        <div class="mb-1 flex flex-wrap items-center gap-2">
-                            <h2 class="text-lg font-bold text-slate-950">Teman ngobrol Talangin</h2>
-                            <span class="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800">Segera hadir</span>
-                        </div>
-                        <p class="max-w-xl text-sm leading-6 text-slate-500">Nanti kamu bisa tanya “siapa yang belum bayar?” atau minta bantuan mencatat transaksi langsung lewat chat.</p>
+                        <h2 class="text-lg font-bold text-slate-950">Teman ngobrol Talangin</h2>
+                        <p class="mt-1 max-w-xl text-sm leading-6 text-slate-500">Tanya siapa yang belum bayar, catat pinjaman atau titipan, dan perbarui pembayaran lewat chat.</p>
                     </div>
                 </div>
-                <div class="flex min-w-0 items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 sm:min-w-64">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">✦</span>
-                    <span class="flex-1 text-sm text-slate-400">Chat AI akan tersedia di tahap 2</span>
-                    <span class="chat-dots flex gap-1" aria-hidden="true"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span></span>
+                <div id="chat-messages" class="mb-4 flex max-h-80 min-h-20 flex-col gap-3 overflow-y-auto rounded-2xl bg-slate-50 p-4" aria-live="polite">
+                    <p class="text-sm text-slate-500">Hai! Coba tulis “Rani pinjam Rp50.000 untuk makan siang” atau tanyakan “siapa yang belum bayar?”</p>
                 </div>
+                <p id="chat-error" class="mb-3 hidden text-sm text-rose-600" role="alert"></p>
+                <form id="chat-form" action="{{ route('chat') }}" method="POST" class="flex gap-2">
+                    @csrf
+                    <label class="sr-only" for="chat-message">Pesan untuk Teman ngobrol Talangin</label>
+                    <input id="chat-message" name="message" required maxlength="2000" autocomplete="off" placeholder="Tulis pesanmu..." class="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10">
+                    <button id="chat-submit" type="submit" class="rounded-xl bg-emerald-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-900 disabled:cursor-wait disabled:opacity-60">Kirim</button>
+                </form>
             </div>
             <div class="h-1 bg-gradient-to-r from-emerald-800 via-emerald-300 to-amber-200"></div>
         </section>
+        <script>
+            (() => {
+                const form = document.getElementById('chat-form');
+                const input = document.getElementById('chat-message');
+                const messages = document.getElementById('chat-messages');
+                const error = document.getElementById('chat-error');
+                const submit = document.getElementById('chat-submit');
+
+                const addMessage = (text, isUser) => {
+                    const message = document.createElement('p');
+                    message.className = `max-w-[90%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm ${isUser ? 'self-end bg-emerald-800 text-white' : 'self-start bg-white text-slate-700 shadow-sm'}`;
+                    message.textContent = text;
+                    messages.appendChild(message);
+                    messages.scrollTop = messages.scrollHeight;
+                };
+
+                form.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    const text = input.value.trim();
+                    if (!text) return;
+
+                    addMessage(text, true);
+                    input.value = '';
+                    error.textContent = '';
+                    error.classList.add('hidden');
+                    submit.disabled = true;
+
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            },
+                            body: JSON.stringify({ message: text }),
+                        });
+                        const data = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(data.message || 'Maaf, pesanmu belum terkirim. Coba lagi, ya.');
+                        }
+
+                        addMessage(data.message, false);
+                        if (data.refresh) {
+                            window.setTimeout(() => window.location.reload(), 1200);
+                        }
+                    } catch (exception) {
+                        error.textContent = exception.message || 'Koneksi bermasalah. Coba lagi sebentar, ya.';
+                        error.classList.remove('hidden');
+                    } finally {
+                        submit.disabled = false;
+                        input.focus();
+                    }
+                });
+            })();
+        </script>
         <footer class="py-8 text-center text-xs text-slate-400">Talangin · Catatan kecil, pertemanan tetap baik.</footer>
     </main>
 </div>
