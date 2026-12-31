@@ -16,6 +16,51 @@ body {
     margin: 0;
 }
 
+@media (min-width: 1024px) {
+    .app-shell {
+        grid-template-columns: 16rem minmax(0, 1fr);
+        transition: grid-template-columns 200ms ease;
+    }
+
+    .app-shell.sidebar-collapsed {
+        grid-template-columns: 5rem minmax(0, 1fr);
+    }
+
+    .sidebar-collapsed #app-sidebar {
+        width: 5rem;
+    }
+
+    .sidebar-collapsed #app-sidebar > div:first-child {
+        height: 7rem;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.25rem;
+        padding-inline: 0.5rem;
+    }
+
+    .sidebar-collapsed .sidebar-brand {
+        justify-content: center;
+    }
+
+    .sidebar-collapsed .sidebar-copy,
+    .sidebar-collapsed #app-sidebar > div:nth-child(2) > p {
+        display: none;
+    }
+
+    .sidebar-collapsed #app-sidebar nav a,
+    .sidebar-collapsed #chat-menu-toggle,
+    .sidebar-collapsed .sidebar-action {
+        justify-content: center;
+        gap: 0;
+        padding-inline: 0.75rem;
+    }
+
+    .sidebar-collapsed .sidebar-profile {
+        justify-content: center;
+        padding: 0.25rem;
+    }
+}
+
 button,
 input,
 select {

@@ -24,6 +24,17 @@ class DashboardPagesTest extends TestCase
             ->assertSeeText('Lunas terbaru');
     }
 
+    public function test_layout_has_asisten_ai_controls_and_a_collapsible_sidebar(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSeeText('Asisten AI')
+            ->assertSee('id="chat-menu-toggle"', false)
+            ->assertSee('id="chat-open"', false)
+            ->assertSee('id="chat-panel"', false)
+            ->assertSee('id="sidebar-collapse"', false);
+    }
+
     public function test_unpaid_transactions_have_their_own_page_and_payment_forms(): void
     {
         $this->transaction('Rani', 'Makan siang', 50000, 10000, 'cicil', '2026-12-01');

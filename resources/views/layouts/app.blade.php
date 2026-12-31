@@ -10,17 +10,20 @@
     @vite(['resources/css/app.css'])
 </head>
 <body class="min-h-screen bg-slate-50 antialiased">
-    <div class="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)_24rem]">
+    <div id="app-shell" class="app-shell min-h-screen lg:grid">
         <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/40 backdrop-blur-sm lg:hidden" aria-hidden="true"></div>
-        <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0">
+        <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0">
             <div class="flex h-20 items-center justify-between border-b border-slate-100 px-5">
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-3" aria-label="Talangin beranda">
+                <a href="{{ route('dashboard') }}" class="sidebar-brand flex items-center gap-3" aria-label="Talangin beranda">
                     <img src="{{ asset('images/talangin-logo.webp') }}" alt="" width="768" height="768" class="h-10 w-10 shrink-0 rounded-xl object-cover">
-                    <span>
+                    <span class="sidebar-copy">
                         <span class="block text-lg font-extrabold tracking-tight text-slate-950">talangin</span>
                         <span class="block text-[11px] text-slate-500">Biar urusan uang tetap enak</span>
                     </span>
                 </a>
+                <button id="sidebar-collapse" type="button" class="hidden rounded-lg p-2 text-slate-500 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-700/30 lg:flex" aria-label="Ciutkan sidebar" aria-controls="app-sidebar" aria-expanded="true">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 5 7 12l7 7M8 12h12"/></svg>
+                </button>
                 <button id="sidebar-close" type="button" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Tutup menu">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
                 </button>
@@ -35,7 +38,7 @@
                         'font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-950' => ! request()->routeIs('dashboard'),
                     ])>
                         <svg @class(['h-5 w-5', 'text-emerald-700' => request()->routeIs('dashboard'), 'text-slate-400' => ! request()->routeIs('dashboard')]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
-                        Dashboard
+                        <span class="sidebar-copy">Dashboard</span>
                     </a>
                     <a href="{{ route('transactions.unpaid') }}" @class([
                         'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition',
@@ -43,9 +46,9 @@
                         'font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-950' => ! request()->routeIs('transactions.unpaid'),
                     ])>
                         <svg @class(['h-5 w-5', 'text-emerald-700' => request()->routeIs('transactions.unpaid'), 'text-slate-400' => ! request()->routeIs('transactions.unpaid')]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
-                        Belum Lunas
+                        <span class="sidebar-copy">Belum Lunas</span>
                         @if ($unpaidCount > 0)
-                            <span class="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{{ $unpaidCount }}</span>
+                            <span class="sidebar-copy ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{{ $unpaidCount }}</span>
                         @endif
                     </a>
                     <a href="{{ route('transactions.history') }}" @class([
@@ -54,24 +57,28 @@
                         'font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-950' => ! request()->routeIs('transactions.history'),
                     ])>
                         <svg @class(['h-5 w-5', 'text-emerald-700' => request()->routeIs('transactions.history'), 'text-slate-400' => ! request()->routeIs('transactions.history')]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg>
-                        Riwayat Lunas
+                        <span class="sidebar-copy">Riwayat Lunas</span>
                     </a>
+                    <button id="chat-menu-toggle" type="button" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-700/30" aria-label="Buka Asisten AI" aria-controls="chat-panel" aria-expanded="false" title="Asisten AI">
+                        <svg class="h-5 w-5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12"/><circle cx="12" cy="12" r="4.5"/></svg>
+                        <span class="sidebar-copy">Asisten AI</span>
+                    </button>
                 </nav>
             </div>
 
             <div class="mt-8 px-4">
-                <a href="{{ route('transactions.unpaid') }}#catat-transaksi" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-900 focus:outline-none focus:ring-4 focus:ring-emerald-700/20">
+                <a href="{{ route('transactions.unpaid') }}#catat-transaksi" title="Catat transaksi" class="sidebar-action flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-900 focus:outline-none focus:ring-4 focus:ring-emerald-700/20">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                    Catat transaksi
+                    <span class="sidebar-copy">Catat transaksi</span>
                 </a>
             </div>
 
             <div class="mt-auto border-t border-slate-100 p-4">
-                <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
+                <div class="sidebar-profile flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
                     <span class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-800" aria-hidden="true">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-3.5 7-10V5l-7-2-7 2v6c0 6.5 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/></svg>
                     </span>
-                    <div class="min-w-0">
+                    <div class="sidebar-copy min-w-0">
                         <p class="truncate text-sm font-semibold text-slate-800">Ruang pribadimu</p>
                         <p class="truncate text-xs text-slate-500">Catatan uang yang lebih rapi</p>
                     </div>
@@ -112,8 +119,8 @@
             </main>
         </div>
 
-        <div id="chat-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/40 backdrop-blur-sm lg:hidden" aria-hidden="true"></div>
-        <aside id="chat-panel" class="fixed inset-0 z-50 hidden flex-col border-l border-slate-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-96 lg:shrink-0">
+        <div id="chat-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/40 backdrop-blur-sm" aria-hidden="true"></div>
+        <aside id="chat-panel" class="fixed inset-y-0 right-0 z-50 hidden w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl">
             <header class="flex h-20 shrink-0 items-center justify-between border-b border-slate-100 px-5">
                 <div class="flex items-center gap-3">
                     <span class="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-800 text-lg text-white">✦<span class="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-400"></span></span>
@@ -122,7 +129,7 @@
                         <p class="mt-0.5 text-[11px] text-slate-500">Asisten AI Talangin</p>
                     </div>
                 </div>
-                <button id="chat-close" type="button" class="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Tutup chat">
+                <button id="chat-close" type="button" class="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100" aria-label="Tutup chat">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
                 </button>
             </header>
@@ -147,9 +154,8 @@
         </aside>
     </div>
 
-    <button id="chat-open" type="button" class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-emerald-800 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-950/20 transition hover:bg-emerald-900 lg:hidden" aria-controls="chat-panel" aria-expanded="false">
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.7L4 20l1.2-3.3A7.3 7.3 0 0 1 4 12.5 7.5 7.5 0 0 1 12 5a7.5 7.5 0 0 1 8 6.5Z"/></svg>
-        Chat AI
+    <button id="chat-open" type="button" class="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-800 text-white shadow-lg shadow-emerald-950/20 transition hover:scale-105 hover:bg-emerald-900 focus:outline-none focus:ring-4 focus:ring-emerald-700/30" aria-label="Buka Teman ngobrol AI" title="Buka Teman ngobrol AI" aria-controls="chat-panel" aria-expanded="false">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.5-.7L4 20l1.2-3.3A7.3 7.3 0 0 1 4 12.5 7.5 7.5 0 0 1 12 5a7.5 7.5 0 0 1 8 6.5Z"/></svg>
     </button>
 
     @stack('scripts')
@@ -159,6 +165,8 @@
             const sidebarBackdrop = document.getElementById('sidebar-backdrop');
             const sidebarOpen = document.getElementById('sidebar-open');
             const sidebarClose = document.getElementById('sidebar-close');
+            const sidebarCollapse = document.getElementById('sidebar-collapse');
+            const chatMenuToggle = document.getElementById('chat-menu-toggle');
             const chatPanel = document.getElementById('chat-panel');
             const chatBackdrop = document.getElementById('chat-backdrop');
             const chatOpen = document.getElementById('chat-open');
@@ -178,16 +186,33 @@
                 chatPanel.classList.toggle('hidden', !open);
                 chatBackdrop.classList.toggle('hidden', !open);
                 chatOpen.setAttribute('aria-expanded', String(open));
+                chatMenuToggle.setAttribute('aria-label', open ? 'Tutup Asisten AI' : 'Buka Asisten AI');
+                chatMenuToggle.setAttribute('aria-expanded', String(open));
+                chatMenuToggle.classList.toggle('bg-emerald-50', open);
+                chatMenuToggle.classList.toggle('font-semibold', open);
+                chatMenuToggle.classList.toggle('text-emerald-900', open);
+                chatMenuToggle.querySelector('svg').classList.toggle('text-emerald-700', open);
+                chatMenuToggle.querySelector('svg').classList.toggle('text-slate-400', !open);
                 if (open) input.focus();
+            };
+            const setSidebarCollapsed = (collapsed) => {
+                document.getElementById('app-shell').classList.toggle('sidebar-collapsed', collapsed);
+                sidebarCollapse.setAttribute('aria-expanded', String(!collapsed));
+                sidebarCollapse.setAttribute('aria-label', collapsed ? 'Lebarkan sidebar' : 'Ciutkan sidebar');
+                sidebarCollapse.title = collapsed ? 'Lebarkan sidebar' : 'Ciutkan sidebar';
             };
 
             sidebarOpen.addEventListener('click', () => setSidebarOpen(true));
             sidebarClose.addEventListener('click', () => setSidebarOpen(false));
             sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
+            sidebarCollapse.addEventListener('click', () => {
+                setSidebarCollapsed(!document.getElementById('app-shell').classList.contains('sidebar-collapsed'));
+            });
             sidebar.querySelectorAll('nav a, a[href$="#catat-transaksi"]').forEach((link) => {
                 link.addEventListener('click', () => setSidebarOpen(false));
             });
             chatOpen.addEventListener('click', () => setChatOpen(true));
+            chatMenuToggle.addEventListener('click', () => setChatOpen(chatPanel.classList.contains('hidden')));
             chatClose.addEventListener('click', () => setChatOpen(false));
             chatBackdrop.addEventListener('click', () => setChatOpen(false));
 
